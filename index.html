@@ -62,6 +62,7 @@
         <div class="bg-white/10 rounded-lg px-3 py-2">
           <p class="text-[11px] text-emerald-100/80 uppercase tracking-wide">Sisa Jatah Minggu</p>
           <p class="text-sm sm:text-base font-bold text-white mt-0.5" id="kpiSisaMinggu">Rp0</p>
+          <p class="text-[10px] text-emerald-100/75 mt-0.5" id="kpiSisaSub">Dari Jatah B</p>
         </div>
         <div class="bg-white/10 rounded-lg px-3 py-2">
           <p class="text-[11px] text-emerald-100/80 uppercase tracking-wide">Terpakai Minggu</p>
@@ -260,6 +261,37 @@
         </div>
       </div>
 
+      <!-- Alokasi Modal / Jatah Mingguan dari Narik -->
+      <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#13201d]">Atur Modal / Jatah Uang Mingguan (<span id="modalWeekLabel">Week 1</span>)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ketik nominal uang peganganmu minggu ini (dari hasil narik / cash) untuk dibagi ke Tabel B & sisanya ke tabungan/tak terduga.</p>
+          </div>
+        </div>
+        <form id="modalMingguanForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="modalNominalInput" type="number" min="0" step="1000" placeholder="Contoh: 250000" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnUseTotalNarik" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Samakan Total Narik</button>
+            <button type="submit" class="teal-primary teal-primary-hover text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer">Simpan Modal</button>
+          </div>
+        </form>
+        <div class="grid grid-cols-3 gap-2 text-center bg-[#f4fbf8] border border-[#d5e5e0] rounded-xl p-2.5 text-xs">
+          <div>
+            <p class="text-slate-500 text-[11px]">Modal Minggu Ini</p>
+            <p class="font-bold text-slate-800 mt-0.5" id="allocModalVal">Rp0</p>
+          </div>
+          <div>
+            <p class="text-slate-500 text-[11px]">Jatah Pasti (Tabel B)</p>
+            <p class="font-bold text-[#006b5e] mt-0.5" id="allocTabelBVal">Rp0</p>
+          </div>
+          <div>
+            <p class="text-slate-500 text-[11px]">Sisa Bebas / Cadangan</p>
+            <p class="font-bold text-emerald-700 mt-0.5" id="allocSisaVal">Rp0</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Tabel E: Histori Narik -->
       <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -281,6 +313,10 @@
             <button type="submit" class="w-full teal-primary teal-primary-hover text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
               + Catat
             </button>
+          </div>
+          <div class="sm:col-span-12 flex items-center gap-2 pt-0.5">
+            <input id="narikAddToModal" type="checkbox" checked class="rounded border-slate-300 text-[#006b5e]" />
+            <label for="narikAddToModal" class="text-xs text-slate-600 cursor-pointer">Sekaligus tambahkan nominal ini ke <strong>Modal Minggu Ini</strong></label>
           </div>
         </form>
 
@@ -496,6 +532,12 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
     weekAktif: sheetB ? sheetB.getRange('H2').getValue() : 'Week 1',
+    modalMingguan: (function() {
+      try {
+        const raw = sheetB ? String(sheetB.getRange('H3').getValue() || '') : '';
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) { return {}; }
+    })(),
     transaksi: rowsA.filter(r => r[0] !== '').map(r => ({
       no: Number(r[0]), tanggal: r[1], week: r[2], kategori: r[3],
       pos: r[4], pembelian: r[5], harga: Number(r[6]), qty: Number(r[7]),
@@ -584,6 +626,9 @@ function doPost(e) {
   } else if (payload.action === 'setWeek') {
     const sh = ss.getSheetByName('Tabel B - Mingguan');
     sh.getRange('H2').setValue(payload.week);
+  } else if (payload.action === 'setModalMingguan') {
+    const sh = ss.getSheetByName('Tabel B - Mingguan');
+    sh.getRange('H3').setValue(JSON.stringify(payload.modalMingguan || {}));
   } else if (payload.action === 'resetAllData') {
     ['Tabel A - Induk', 'Tabel E - Histori Narik', 'Tabungan'].forEach(name => {
       const sh = ss.getSheetByName(name);
@@ -614,6 +659,7 @@ function doPost(e) {
     const DEFAULT_STATE = {
       scriptUrl: '',
       weekAktif: 'Week 1',
+      modalMingguan: { 'Week 1': 0, 'Week 2': 0, 'Week 3': 0, 'Week 4': 0 },
       mingguan: [
         { beli: 'Lauk K13', hargaJatah: 10000, qty: 5 },
         { beli: 'Minyak', hargaJatah: 25000, qty: 1 },
@@ -987,9 +1033,21 @@ function doPost(e) {
       document.getElementById('totalRealisasiB').textContent = formatRp(sumRealisasiB);
       document.getElementById('totalSisaB').textContent = formatRp(netSisaB);
 
-      document.getElementById('kpiSisaMinggu').textContent = formatRp(netSisaB);
+      const modalAktif = Number((state.modalMingguan && state.modalMingguan[state.weekAktif]) || 0);
+      const sisaTampil = modalAktif > 0 ? (modalAktif - totalTerpakaiSemua) : netSisaB;
+      document.getElementById('kpiSisaMinggu').textContent = formatRp(sisaTampil);
+      document.getElementById('kpiSisaSub').textContent = modalAktif > 0 ? `Modal ${formatRp(modalAktif)}` : `Dari Jatah B (${formatRp(sumJatah)})`;
       document.getElementById('kpiTerpakaiMinggu').textContent = formatRp(totalTerpakaiSemua);
       document.getElementById('kpiTabungan').textContent = formatRp(totalTabungan);
+
+      document.getElementById('modalWeekLabel').textContent = state.weekAktif;
+      document.getElementById('modalNominalInput').value = modalAktif || '';
+      document.getElementById('allocModalVal').textContent = formatRp(modalAktif);
+      document.getElementById('allocTabelBVal').textContent = formatRp(sumJatah);
+      const sisaAlloc = modalAktif - sumJatah;
+      const allocSisaEl = document.getElementById('allocSisaVal');
+      allocSisaEl.textContent = formatRp(sisaAlloc);
+      allocSisaEl.className = sisaAlloc >= 0 ? 'font-bold text-emerald-700 mt-0.5' : 'font-bold text-rose-600 mt-0.5';
 
       const kalEl = document.getElementById('kalenderB1List');
       kalEl.innerHTML = '';
@@ -1405,6 +1463,28 @@ function doPost(e) {
       showToast(`${item.beli} dicatat ke Tabel A!`);
     });
 
+    document.getElementById('modalMingguanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = Number(document.getElementById('modalNominalInput').value) || 0;
+      if (!state.modalMingguan) state.modalMingguan = {};
+      state.modalMingguan[state.weekAktif] = val;
+      saveState();
+      pushToSheets('setModalMingguan', { modalMingguan: state.modalMingguan });
+      renderAll();
+      showToast(`Modal ${state.weekAktif} diatur ke ${formatRp(val)}`);
+    });
+
+    document.getElementById('btnUseTotalNarik').addEventListener('click', () => {
+      const sumE = state.narik.reduce((a, b) => a + (Number(b.jumlah) || 0), 0);
+      document.getElementById('modalNominalInput').value = sumE;
+      if (!state.modalMingguan) state.modalMingguan = {};
+      state.modalMingguan[state.weekAktif] = sumE;
+      saveState();
+      pushToSheets('setModalMingguan', { modalMingguan: state.modalMingguan });
+      renderAll();
+      showToast(`Modal disamakan dengan Total Narik (${formatRp(sumE)})`);
+    });
+
     document.getElementById('narikForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const tanggal = document.getElementById('narikTanggal').value;
@@ -1414,6 +1494,11 @@ function doPost(e) {
       const hari = DAYS_ID[d.getDay()];
       const entry = { tanggal, hari, jumlah, ket };
       state.narik.push(entry);
+      if (document.getElementById('narikAddToModal').checked) {
+        if (!state.modalMingguan) state.modalMingguan = {};
+        state.modalMingguan[state.weekAktif] = (Number(state.modalMingguan[state.weekAktif]) || 0) + jumlah;
+        pushToSheets('setModalMingguan', { modalMingguan: state.modalMingguan });
+      }
       saveState();
       pushToSheets('addNarik', { data: entry });
       document.getElementById('narikJumlah').value = '';
@@ -1475,6 +1560,7 @@ function doPost(e) {
           if (Array.isArray(json.narik)) state.narik = json.narik;
           if (Array.isArray(json.tabungan)) state.tabungan = json.tabungan;
           if (json.weekAktif) state.weekAktif = json.weekAktif;
+          if (json.modalMingguan) state.modalMingguan = { ...state.modalMingguan, ...json.modalMingguan };
           saveState();
           updatePosOptions();
           renderAll();
