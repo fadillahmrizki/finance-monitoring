@@ -151,7 +151,6 @@
             </div>
           </div>
 
-          <!-- Live Calculation Preview -->
           <div class="flex flex-wrap items-center justify-between gap-2 bg-[#f4fbf8] border border-[#d5e5e0] rounded-xl px-3.5 py-2.5">
             <div class="flex items-center gap-4 text-xs sm:text-sm">
               <span>Total: <strong id="previewTotal" class="text-[#006b5e]">Rp0</strong></span>
@@ -195,11 +194,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm font-bold text-[#13201d]">B. Jatah Pengeluaran Mingguan (<span id="tabelBWeekLabel">Week 1</span>)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Sisa dihitung otomatis: Total Jatah dikurangi total realisasi aktif di minggu ini.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola pos & nominal jatah mingguan. Sisa dihitung otomatis dari realisasi aktif.</p>
           </div>
-          <button type="button" id="btnLockWeek" class="teal-primary teal-primary-hover text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Tutup Buku & Kunci Tabungan
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnAddMingguan" class="px-3 py-2 rounded-xl border border-[#006b5e] text-[#006b5e] text-xs font-semibold hover:bg-emerald-50 flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pos
+            </button>
+            <button type="button" id="btnLockWeek" class="teal-primary teal-primary-hover text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Tutup Buku & Kunci Tabungan
+            </button>
+          </div>
         </div>
 
         <div id="tabelBCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -234,8 +238,11 @@
         <!-- Tabel C -->
         <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-[#13201d]">C. Pengeluaran Bulanan (Tetap)</h2>
-            <span class="text-xs font-semibold text-[#006b5e]" id="totalBulananC">Rp0</span>
+            <div>
+              <h2 class="text-sm font-bold text-[#13201d]">C. Pengeluaran Bulanan (Tetap)</h2>
+              <span class="text-xs font-semibold text-[#006b5e]" id="totalBulananC">Rp0</span>
+            </div>
+            <button type="button" id="btnAddBulanan" class="px-2.5 py-1.5 rounded-lg border border-[#006b5e] text-[#006b5e] text-xs font-semibold hover:bg-emerald-50 cursor-pointer">+ Tambah</button>
           </div>
           <div id="tabelCList" class="space-y-2"></div>
         </div>
@@ -243,8 +250,11 @@
         <!-- Tabel D -->
         <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-[#13201d]">D. Non Mingguan (Tak Tetap)</h2>
-            <span class="text-xs font-semibold text-[#006b5e]" id="totalNonMingguanD">Rp0</span>
+            <div>
+              <h2 class="text-sm font-bold text-[#13201d]">D. Non Mingguan (Tak Tetap)</h2>
+              <span class="text-xs font-semibold text-[#006b5e]" id="totalNonMingguanD">Rp0</span>
+            </div>
+            <button type="button" id="btnAddNonMingguan" class="px-2.5 py-1.5 rounded-lg border border-[#006b5e] text-[#006b5e] text-xs font-semibold hover:bg-emerald-50 cursor-pointer">+ Tambah</button>
           </div>
           <div id="tabelDList" class="space-y-2"></div>
         </div>
@@ -285,7 +295,7 @@
           <i data-lucide="link" class="w-4 h-4 text-[#006b5e]"></i> Sambungkan ke Google Sheets
         </h2>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Tanpa URL Apps Script pun app ini sudah bisa dipakai langsung (tersimpan otomatis di browser). Kalau mau setiap input langsung masuk ke file Google Sheets kamu, pasang kode Apps Script di bawah lalu tempel URL Web App-nya di sini:
+          Tanpa URL Apps Script pun app ini sudah bisa dipakai langsung (tersimpan otomatis di browser). Kalau mau setiap input, edit, dan hapus langsung sinkron ke Google Sheets, perbarui kode Apps Script di bawah lalu tempel URL Web App-nya di sini:
         </p>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -308,22 +318,25 @@
           <button type="button" id="btnResetDemo" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 transition cursor-pointer">
             Reset Data Lokal
           </button>
+          <button type="button" id="btnResetAll" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">
+            Kosongkan Transaksi (Lokal + Sheets)
+          </button>
         </div>
       </div>
 
       <!-- Apps Script Code Card -->
       <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-[#13201d]">Kode Google Apps Script (Siap Copy-Paste)</h3>
+          <h3 class="text-sm font-bold text-[#13201d]">Kode Google Apps Script v2 (Full CRUD — Siap Copy-Paste)</h3>
           <button type="button" id="btnCopyCode" class="teal-soft text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode
           </button>
         </div>
         <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
           <li>Buka Google Sheets <strong>Catatan Pengeluaran Kos</strong>, klik menu <strong>Extensions → Apps Script</strong>.</li>
-          <li>Hapus semua kode bawaan, lalu tempel kode di bawah ini dan klik <strong>Save</strong>.</li>
-          <li>Klik <strong>Deploy → New deployment</strong> → pilih tipe <strong>Web app</strong> → <em>Execute as: Me</em>, <em>Who has access: Anyone</em> → klik <strong>Deploy</strong>.</li>
-          <li>Salin URL Web App yang muncul dan tempel di kolom atas.</li>
+          <li>Ganti semua kode dengan kode terbaru di bawah ini lalu klik <strong>Save</strong>.</li>
+          <li>Klik <strong>Deploy → Manage deployments → Edit (ikon pensil) → Version: New version → Deploy</strong> (atau <em>New deployment</em> jika baru pertama kali).</li>
+          <li>Pastikan URL Web App sudah tertempel di kolom atas.</li>
         </ol>
         <pre id="appsScriptCode" class="bg-slate-900 text-emerald-100 text-[11px] leading-relaxed p-3.5 rounded-xl overflow-x-auto max-h-72"></pre>
       </div>
@@ -343,11 +356,126 @@
     </div>
   </div>
 
+  <!-- CRUD Edit Transaction Modal (Tabel A) -->
+  <div id="editTxModal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <h3 class="text-base font-bold text-[#13201d]">Edit Transaksi (Tabel A)</h3>
+      <form id="editTxForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="editTxPembelian">Nama Pembelian</label>
+          <input id="editTxPembelian" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" for="editTxHarga">Harga (Rp)</label>
+            <input id="editTxHarga" type="number" min="0" step="100" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" for="editTxQty">@ (Qty)</label>
+            <input id="editTxQty" type="number" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="editTxTanggal">Tanggal</label>
+          <input id="editTxTanggal" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="editTxCancel" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl teal-primary text-white text-xs sm:text-sm font-semibold teal-primary-hover cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CRUD Pos Jatah Modal (Tabel B / C / D) -->
+  <div id="posModal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <h3 id="posModalTitle" class="text-base font-bold text-[#13201d]">Kelola Pos Jatah</h3>
+      <form id="posModalForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" for="posModalNama">Nama Pos / Item</label>
+          <input id="posModalNama" type="text" required placeholder="Contoh: Gas / Air Minum" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" for="posModalHarga">Nominal Jatah / Harga (Rp)</label>
+            <input id="posModalHarga" type="number" min="0" step="500" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" for="posModalQty">@ (Frekuensi / Qty)</label>
+            <input id="posModalQty" type="number" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#006b5e]" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="posModalDelete" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 cursor-pointer">Hapus Pos</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" id="posModalCancel" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl teal-primary text-white text-xs sm:text-sm font-semibold teal-primary-hover cursor-pointer">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
     const APPS_SCRIPT_SOURCE = `const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+
+function readTableUntilTotal(sheet, stopText, cols) {
+  if (!sheet) return [];
+  const vals = sheet.getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < vals.length; i++) {
+    const first = String(vals[i][0] || '').trim();
+    if (!first || first.indexOf(stopText) === 0) break;
+    out.push(vals[i].slice(0, cols));
+  }
+  return out;
+}
+
+function rewriteTableWithSummary(sheet, items, type) {
+  if (!sheet) return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, 6).clearContent();
+  }
+  const startRow = 2;
+  items.forEach((it, idx) => {
+    const r = startRow + idx;
+    if (type === 'B') {
+      sheet.getRange(r, 1, 1, 6).setValues([[
+        it.beli, it.hargaJatah, it.qty,
+        '=B' + r + '*C' + r,
+        '=SUMIFS(\\'Tabel A - Induk\\'!$I$2:$I, \\'Tabel A - Induk\\'!$E$2:$E, A' + r + ', \\'Tabel A - Induk\\'!$K$2:$K, "Aktif", \\'Tabel A - Induk\\'!$C$2:$C, $H$2)',
+        '=D' + r + '-E' + r
+      ]]);
+    } else if (type === 'C') {
+      sheet.getRange(r, 1, 1, 5).setValues([[
+        it.beli, it.harga, it.qty, '=B' + r + '*C' + r, it.status || 'Belum'
+      ]]);
+    } else if (type === 'D') {
+      sheet.getRange(r, 1, 1, 5).setValues([[
+        it.beli, it.harga, it.qty, '=B' + r + '*C' + r, it.terakhir || '-'
+      ]]);
+    }
+  });
+  const sumRow = startRow + items.length;
+  const endRow = sumRow - 1;
+  if (type === 'B') {
+    sheet.getRange(sumRow, 1).setValue('Total Perminggu');
+    sheet.getRange(sumRow, 4).setFormula(items.length ? '=SUM(D2:D' + endRow + ')' : '0');
+    sheet.getRange(sumRow, 5).setFormula(items.length ? '=SUM(E2:E' + endRow + ')' : '0');
+    sheet.getRange(sumRow, 6).setFormula(items.length ? '=SUM(F2:F' + endRow + ')' : '0');
+  } else if (type === 'C') {
+    sheet.getRange(sumRow, 1).setValue('Total Bulanan');
+    sheet.getRange(sumRow, 4).setFormula(items.length ? '=SUM(D2:D' + endRow + ')' : '0');
+  } else if (type === 'D') {
+    sheet.getRange(sumRow, 1).setValue('Total Non Mingguan');
+    sheet.getRange(sumRow, 4).setFormula(items.length ? '=SUM(D2:D' + endRow + ')' : '0');
+  }
+}
 
 function doGet(e) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -359,9 +487,9 @@ function doGet(e) {
   const sheetTab = ss.getSheetByName('Tabungan');
 
   const rowsA = sheetA ? sheetA.getDataRange().getValues().slice(1) : [];
-  const rowsB = sheetB ? sheetB.getRange('A2:F8').getValues() : [];
-  const rowsC = sheetC ? sheetC.getRange('A2:E4').getValues() : [];
-  const rowsD = sheetD ? sheetD.getRange('A2:E4').getValues() : [];
+  const rowsB = readTableUntilTotal(sheetB, 'Total Perminggu', 3);
+  const rowsC = readTableUntilTotal(sheetC, 'Total Bulanan', 5);
+  const rowsD = readTableUntilTotal(sheetD, 'Total Non Mingguan', 5);
   const rowsE = sheetE ? sheetE.getDataRange().getValues().slice(1).filter(r => r[0]) : [];
   const rowsTab = sheetTab ? sheetTab.getDataRange().getValues().slice(1).filter(r => r[0]) : [];
 
@@ -369,7 +497,7 @@ function doGet(e) {
     ok: true,
     weekAktif: sheetB ? sheetB.getRange('H2').getValue() : 'Week 1',
     transaksi: rowsA.filter(r => r[0] !== '').map(r => ({
-      no: r[0], tanggal: r[1], week: r[2], kategori: r[3],
+      no: Number(r[0]), tanggal: r[1], week: r[2], kategori: r[3],
       pos: r[4], pembelian: r[5], harga: Number(r[6]), qty: Number(r[7]),
       total: Number(r[8]), sisaHarian: r[9] === '' ? null : Number(r[9]), status: r[10] || 'Aktif'
     })),
@@ -389,6 +517,25 @@ function doPost(e) {
     const sh = ss.getSheetByName('Tabel A - Induk');
     const t = payload.data;
     sh.appendRow([t.no, t.tanggal, t.week, t.kategori, t.pos, t.pembelian, t.harga, t.qty, t.total, t.sisaHarian === null ? '' : t.sisaHarian, t.status]);
+  } else if (payload.action === 'editExpense') {
+    const sh = ss.getSheetByName('Tabel A - Induk');
+    const t = payload.data;
+    const vals = sh.getDataRange().getValues();
+    for (let i = 1; i < vals.length; i++) {
+      if (String(vals[i][0]) === String(t.no) && vals[i][2] === t.week) {
+        sh.getRange(i + 1, 1, 1, 11).setValues([[t.no, t.tanggal, t.week, t.kategori, t.pos, t.pembelian, t.harga, t.qty, t.total, t.sisaHarian === null ? '' : t.sisaHarian, t.status]]);
+        break;
+      }
+    }
+  } else if (payload.action === 'deleteExpense') {
+    const sh = ss.getSheetByName('Tabel A - Induk');
+    const vals = sh.getDataRange().getValues();
+    for (let i = vals.length - 1; i >= 1; i--) {
+      if (String(vals[i][0]) === String(payload.no) && vals[i][2] === payload.week) {
+        sh.deleteRow(i + 1);
+        break;
+      }
+    }
   } else if (payload.action === 'toggleStatus') {
     const sh = ss.getSheetByName('Tabel A - Induk');
     const vals = sh.getDataRange().getValues();
@@ -398,22 +545,38 @@ function doPost(e) {
         break;
       }
     }
+  } else if (payload.action === 'saveMingguan') {
+    rewriteTableWithSummary(ss.getSheetByName('Tabel B - Mingguan'), payload.items || [], 'B');
+  } else if (payload.action === 'saveBulanan') {
+    rewriteTableWithSummary(ss.getSheetByName('Tabel C - Bulanan'), payload.items || [], 'C');
+  } else if (payload.action === 'saveNonMingguan') {
+    rewriteTableWithSummary(ss.getSheetByName('Tabel D - Non Mingguan'), payload.items || [], 'D');
   } else if (payload.action === 'updateBulanan') {
     const sh = ss.getSheetByName('Tabel C - Bulanan');
-    const vals = sh.getRange('A2:E4').getValues();
-    for (let i = 0; i < vals.length; i++) {
-      if (vals[i][0] === payload.beli) sh.getRange(i + 2, 5).setValue(payload.status);
+    const vals = sh.getDataRange().getValues();
+    for (let i = 1; i < vals.length; i++) {
+      if (vals[i][0] === payload.beli) sh.getRange(i + 1, 5).setValue(payload.status);
     }
   } else if (payload.action === 'updateNonMingguan') {
     const sh = ss.getSheetByName('Tabel D - Non Mingguan');
-    const vals = sh.getRange('A2:E4').getValues();
-    for (let i = 0; i < vals.length; i++) {
-      if (vals[i][0] === payload.beli) sh.getRange(i + 2, 5).setValue(payload.tanggal);
+    const vals = sh.getDataRange().getValues();
+    for (let i = 1; i < vals.length; i++) {
+      if (vals[i][0] === payload.beli) sh.getRange(i + 1, 5).setValue(payload.tanggal);
     }
   } else if (payload.action === 'addNarik') {
     const sh = ss.getSheetByName('Tabel E - Histori Narik');
     const d = payload.data;
     sh.appendRow([d.tanggal, d.hari, d.jumlah, d.ket]);
+  } else if (payload.action === 'deleteNarik') {
+    const sh = ss.getSheetByName('Tabel E - Histori Narik');
+    const d = payload.data;
+    const vals = sh.getDataRange().getValues();
+    for (let i = vals.length - 1; i >= 1; i--) {
+      if (String(vals[i][0]) === String(d.tanggal) && Number(vals[i][2]) === Number(d.jumlah) && vals[i][3] === d.ket) {
+        sh.deleteRow(i + 1);
+        break;
+      }
+    }
   } else if (payload.action === 'lockTabungan') {
     const sh = ss.getSheetByName('Tabungan');
     const d = payload.data;
@@ -421,6 +584,25 @@ function doPost(e) {
   } else if (payload.action === 'setWeek') {
     const sh = ss.getSheetByName('Tabel B - Mingguan');
     sh.getRange('H2').setValue(payload.week);
+  } else if (payload.action === 'resetAllData') {
+    ['Tabel A - Induk', 'Tabel E - Histori Narik', 'Tabungan'].forEach(name => {
+      const sh = ss.getSheetByName(name);
+      if (sh && sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+    });
+    const shC = ss.getSheetByName('Tabel C - Bulanan');
+    if (shC) {
+      const vC = shC.getDataRange().getValues();
+      for (let i = 1; i < vC.length; i++) {
+        if (vC[i][0] && String(vC[i][0]).indexOf('Total') !== 0) shC.getRange(i + 1, 5).setValue('Belum');
+      }
+    }
+    const shD = ss.getSheetByName('Tabel D - Non Mingguan');
+    if (shD) {
+      const vD = shD.getDataRange().getValues();
+      for (let i = 1; i < vD.length; i++) {
+        if (vD[i][0] && String(vD[i][0]).indexOf('Total') !== 0) shD.getRange(i + 1, 5).setValue('-');
+      }
+    }
   }
 
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
@@ -467,6 +649,8 @@ function doPost(e) {
 
     let state = loadState();
     let modalCallback = null;
+    let editingTxNo = null;
+    let posModalContext = { type: null, index: -1 };
 
     function loadState() {
       try {
@@ -635,6 +819,54 @@ function doPost(e) {
       document.getElementById('inputHarga').focus();
     }
 
+    function openPosModal(type, index) {
+      posModalContext = { type, index };
+      const titleEl = document.getElementById('posModalTitle');
+      const namaEl = document.getElementById('posModalNama');
+      const hargaEl = document.getElementById('posModalHarga');
+      const qtyEl = document.getElementById('posModalQty');
+      const delBtn = document.getElementById('posModalDelete');
+
+      if (index >= 0) {
+        delBtn.classList.remove('hidden');
+        if (type === 'B') {
+          const item = state.mingguan[index];
+          titleEl.textContent = 'Edit Pos Mingguan (Tabel B)';
+          namaEl.value = item.beli;
+          hargaEl.value = item.hargaJatah;
+          qtyEl.value = item.qty;
+        } else if (type === 'C') {
+          const item = state.bulanan[index];
+          titleEl.textContent = 'Edit Pos Bulanan (Tabel C)';
+          namaEl.value = item.beli;
+          hargaEl.value = item.harga;
+          qtyEl.value = item.qty;
+        } else if (type === 'D') {
+          const item = state.nonMingguan[index];
+          titleEl.textContent = 'Edit Pos Non-Mingguan (Tabel D)';
+          namaEl.value = item.beli;
+          hargaEl.value = item.harga;
+          qtyEl.value = item.qty;
+        }
+      } else {
+        delBtn.classList.add('hidden');
+        titleEl.textContent = type === 'B' ? 'Tambah Pos Mingguan (Tabel B)' : (type === 'C' ? 'Tambah Pos Bulanan (Tabel C)' : 'Tambah Pos Non-Mingguan (Tabel D)');
+        namaEl.value = '';
+        hargaEl.value = '';
+        qtyEl.value = 1;
+      }
+
+      const modal = document.getElementById('posModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePosModal() {
+      const modal = document.getElementById('posModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function renderAll() {
       const now = new Date();
       const dayName = DAYS_ID[now.getDay()];
@@ -695,9 +927,13 @@ function doPost(e) {
             <td class="py-2 px-2 text-right font-semibold whitespace-nowrap">${formatRp(t.total)}</td>
             <td class="py-2 px-2 text-right whitespace-nowrap ${sisaCls}">${sisaTxt}</td>
             <td class="py-2 pl-2 text-center">
-              <button type="button" data-no="${t.no}" class="toggle-strike-btn px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${isStriked ? 'border-emerald-300 text-emerald-700 bg-white' : 'border-slate-300 text-slate-600 hover:bg-slate-100'}">
-                ${isStriked ? 'Aktifkan' : 'Coret'}
-              </button>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-no="${t.no}" class="edit-tx-btn px-2 py-1 rounded-lg border border-slate-300 text-slate-700 text-[11px] font-semibold hover:bg-slate-100 cursor-pointer">Edit</button>
+                <button type="button" data-no="${t.no}" class="toggle-strike-btn px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${isStriked ? 'border-emerald-300 text-emerald-700 bg-white' : 'border-amber-300 text-amber-700 hover:bg-amber-50'}">
+                  ${isStriked ? 'Aktifkan' : 'Coret'}
+                </button>
+                <button type="button" data-no="${t.no}" class="del-tx-btn px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50 cursor-pointer">Hapus</button>
+              </div>
             </td>
           `;
           tbody.appendChild(tr);
@@ -709,7 +945,7 @@ function doPost(e) {
       let sumJatah = 0;
       let sumRealisasiB = 0;
 
-      state.mingguan.forEach(item => {
+      state.mingguan.forEach((item, idx) => {
         const jatah = item.hargaJatah * item.qty;
         const realisasi = activeWeekTx
           .filter(t => t.kategori === 'Mingguan (Tabel B)' && t.pos === item.beli)
@@ -725,9 +961,12 @@ function doPost(e) {
         const card = document.createElement('div');
         card.className = 'rounded-xl border border-slate-200 p-3 bg-[#fafdfc]';
         card.innerHTML = `
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-sm text-slate-800">${item.beli}</span>
-            <span class="text-xs font-bold ${sisaColor}">Sisa: ${formatRp(sisa)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold ${sisaColor}">Sisa: ${formatRp(sisa)}</span>
+              <button type="button" data-idx="${idx}" class="edit-b-btn text-[11px] px-2 py-0.5 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-100 cursor-pointer">Edit</button>
+            </div>
           </div>
           <div class="flex justify-between text-[11px] text-slate-500 mt-1">
             <span>Jatah: ${formatRp(jatah)} (${formatRp(item.hargaJatah)} × ${item.qty})</span>
@@ -796,15 +1035,18 @@ function doPost(e) {
         sumC += tot;
         const paid = c.status === 'Sudah';
         const itemDiv = document.createElement('div');
-        itemDiv.className = 'flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs';
+        itemDiv.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 text-xs';
         itemDiv.innerHTML = `
           <div>
             <div class="font-bold text-slate-800">${c.beli}</div>
             <div class="text-slate-500">${formatRp(c.harga)} × ${c.qty} = ${formatRp(tot)}</div>
           </div>
-          <button type="button" data-idx="${idx}" class="btn-pay-c px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${paid ? 'bg-emerald-100 text-emerald-800' : 'teal-primary text-white'}">
-            ${paid ? 'Sudah ✓' : 'Catat Bayar'}
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-idx="${idx}" class="edit-c-btn px-2 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-100 cursor-pointer">Edit</button>
+            <button type="button" data-idx="${idx}" class="btn-pay-c px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${paid ? 'bg-emerald-100 text-emerald-800' : 'teal-primary text-white'}">
+              ${paid ? 'Sudah ✓' : 'Catat Bayar'}
+            </button>
+          </div>
         `;
         listC.appendChild(itemDiv);
       });
@@ -817,15 +1059,18 @@ function doPost(e) {
         const tot = d.harga * d.qty;
         sumD += tot;
         const itemDiv = document.createElement('div');
-        itemDiv.className = 'flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs';
+        itemDiv.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 text-xs';
         itemDiv.innerHTML = `
           <div>
             <div class="font-bold text-slate-800">${d.beli}</div>
             <div class="text-slate-500">${formatRp(d.harga)} × ${d.qty} = ${formatRp(tot)} • Terakhir: ${d.terakhir}</div>
           </div>
-          <button type="button" data-idx="${idx}" class="btn-buy-d px-3 py-1.5 rounded-lg border border-[#006b5e] text-[#006b5e] font-semibold hover:bg-emerald-50 cursor-pointer">
-            Catat Beli
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-idx="${idx}" class="edit-d-btn px-2 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-100 cursor-pointer">Edit</button>
+            <button type="button" data-idx="${idx}" class="btn-buy-d px-3 py-1.5 rounded-lg border border-[#006b5e] text-[#006b5e] font-semibold hover:bg-emerald-50 cursor-pointer">
+              Catat Beli
+            </button>
+          </div>
         `;
         listD.appendChild(itemDiv);
       });
@@ -837,16 +1082,20 @@ function doPost(e) {
       if (state.narik.length === 0) {
         listE.innerHTML = '<p class="py-4 text-center text-slate-400 text-xs">Belum ada histori narik ATM / TF masuk.</p>';
       } else {
-        state.narik.slice().reverse().forEach(n => {
+        state.narik.slice().reverse().forEach((n, revIdx) => {
+          const realIdx = state.narik.length - 1 - revIdx;
           sumE += n.jumlah;
           const row = document.createElement('div');
-          row.className = 'py-2.5 flex items-center justify-between';
+          row.className = 'py-2.5 flex items-center justify-between gap-2';
           row.innerHTML = `
             <div>
               <span class="font-semibold text-slate-800">${n.ket}</span>
               <div class="text-[11px] text-slate-500">${n.hari}, ${n.tanggal}</div>
             </div>
-            <span class="font-bold text-[#006b5e]">${formatRp(n.jumlah)}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#006b5e]">${formatRp(n.jumlah)}</span>
+              <button type="button" data-idx="${realIdx}" class="del-narik-btn px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50 cursor-pointer">Hapus</button>
+            </div>
           `;
           listE.appendChild(row);
         });
@@ -897,9 +1146,9 @@ function doPost(e) {
       }
 
       const weekTx = state.transaksi.filter(t => t.week === state.weekAktif);
-      const nextNo = weekTx.length + 1;
+      const maxNo = weekTx.reduce((m, t) => Math.max(m, Number(t.no) || 0), 0);
       const entry = {
-        no: nextNo,
+        no: maxNo + 1,
         tanggal,
         week: state.weekAktif,
         kategori: kat,
@@ -924,16 +1173,144 @@ function doPost(e) {
     });
 
     document.getElementById('tabelABody').addEventListener('click', (e) => {
-      const btn = e.target.closest('.toggle-strike-btn');
-      if (!btn) return;
-      const no = Number(btn.dataset.no);
-      const item = state.transaksi.find(t => t.no === no && t.week === state.weekAktif);
+      const strikeBtn = e.target.closest('.toggle-strike-btn');
+      if (strikeBtn) {
+        const no = Number(strikeBtn.dataset.no);
+        const item = state.transaksi.find(t => t.no === no && t.week === state.weekAktif);
+        if (!item) return;
+        item.status = item.status === 'Aktif' ? 'Batal' : 'Aktif';
+        saveState();
+        pushToSheets('toggleStatus', { no: item.no, week: item.week, status: item.status });
+        renderAll();
+        showToast(item.status === 'Batal' ? 'Item dicoret (tidak dihitung)' : 'Item diaktifkan kembali');
+        return;
+      }
+
+      const editBtn = e.target.closest('.edit-tx-btn');
+      if (editBtn) {
+        const no = Number(editBtn.dataset.no);
+        const item = state.transaksi.find(t => t.no === no && t.week === state.weekAktif);
+        if (!item) return;
+        editingTxNo = no;
+        document.getElementById('editTxPembelian').value = item.pembelian;
+        document.getElementById('editTxHarga').value = item.harga;
+        document.getElementById('editTxQty').value = item.qty;
+        document.getElementById('editTxTanggal').value = item.tanggal;
+        const modal = document.getElementById('editTxModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+
+      const delBtn = e.target.closest('.del-tx-btn');
+      if (delBtn) {
+        const no = Number(delBtn.dataset.no);
+        const item = state.transaksi.find(t => t.no === no && t.week === state.weekAktif);
+        if (!item) return;
+        openModal('Hapus Transaksi', `Hapus permanen "${item.pembelian}" (${formatRp(item.total)}) dari ${state.weekAktif}?`, () => {
+          state.transaksi = state.transaksi.filter(t => !(t.no === no && t.week === state.weekAktif));
+          saveState();
+          pushToSheets('deleteExpense', { no, week: state.weekAktif });
+          renderAll();
+          showToast('Transaksi dihapus.');
+        });
+      }
+    });
+
+    document.getElementById('editTxCancel').addEventListener('click', () => {
+      document.getElementById('editTxModal').classList.add('hidden');
+      document.getElementById('editTxModal').classList.remove('flex');
+      editingTxNo = null;
+    });
+
+    document.getElementById('editTxForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = state.transaksi.find(t => t.no === editingTxNo && t.week === state.weekAktif);
       if (!item) return;
-      item.status = item.status === 'Aktif' ? 'Batal' : 'Aktif';
+      item.pembelian = document.getElementById('editTxPembelian').value.trim();
+      item.harga = Number(document.getElementById('editTxHarga').value) || 0;
+      item.qty = Number(document.getElementById('editTxQty').value) || 1;
+      item.tanggal = document.getElementById('editTxTanggal').value;
+      item.total = item.harga * item.qty;
+      if (item.kategori === 'Mingguan (Tabel B)') {
+        const ref = state.mingguan.find(m => m.beli === item.pos);
+        if (ref) item.sisaHarian = ref.hargaJatah - item.total;
+      }
       saveState();
-      pushToSheets('toggleStatus', { no: item.no, week: item.week, status: item.status });
+      pushToSheets('editExpense', { data: item });
+      document.getElementById('editTxModal').classList.add('hidden');
+      document.getElementById('editTxModal').classList.remove('flex');
+      editingTxNo = null;
       renderAll();
-      showToast(item.status === 'Batal' ? 'Item dicoret (tidak dihitung)' : 'Item diaktifkan kembali');
+      showToast('Transaksi diperbarui!');
+    });
+
+    document.getElementById('btnAddMingguan').addEventListener('click', () => openPosModal('B', -1));
+    document.getElementById('btnAddBulanan').addEventListener('click', () => openPosModal('C', -1));
+    document.getElementById('btnAddNonMingguan').addEventListener('click', () => openPosModal('D', -1));
+
+    document.getElementById('tabelBCards').addEventListener('click', (e) => {
+      const btn = e.target.closest('.edit-b-btn');
+      if (btn) openPosModal('B', Number(btn.dataset.idx));
+    });
+
+    document.getElementById('posModalCancel').addEventListener('click', closePosModal);
+
+    document.getElementById('posModalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('posModalNama').value.trim();
+      const harga = Number(document.getElementById('posModalHarga').value) || 0;
+      const qty = Number(document.getElementById('posModalQty').value) || 1;
+      const { type, index } = posModalContext;
+
+      if (type === 'B') {
+        if (index >= 0) {
+          state.mingguan[index] = { beli: nama, hargaJatah: harga, qty };
+        } else {
+          state.mingguan.push({ beli: nama, hargaJatah: harga, qty });
+        }
+        pushToSheets('saveMingguan', { items: state.mingguan });
+      } else if (type === 'C') {
+        if (index >= 0) {
+          state.bulanan[index] = { ...state.bulanan[index], beli: nama, harga, qty };
+        } else {
+          state.bulanan.push({ beli: nama, harga, qty, status: 'Belum' });
+        }
+        pushToSheets('saveBulanan', { items: state.bulanan });
+      } else if (type === 'D') {
+        if (index >= 0) {
+          state.nonMingguan[index] = { ...state.nonMingguan[index], beli: nama, harga, qty };
+        } else {
+          state.nonMingguan.push({ beli: nama, harga, qty, terakhir: '-' });
+        }
+        pushToSheets('saveNonMingguan', { items: state.nonMingguan });
+      }
+
+      saveState();
+      updatePosOptions();
+      renderAll();
+      closePosModal();
+      showToast('Daftar pos jatah diperbarui!');
+    });
+
+    document.getElementById('posModalDelete').addEventListener('click', () => {
+      const { type, index } = posModalContext;
+      if (index < 0) return;
+      if (type === 'B') {
+        state.mingguan.splice(index, 1);
+        pushToSheets('saveMingguan', { items: state.mingguan });
+      } else if (type === 'C') {
+        state.bulanan.splice(index, 1);
+        pushToSheets('saveBulanan', { items: state.bulanan });
+      } else if (type === 'D') {
+        state.nonMingguan.splice(index, 1);
+        pushToSheets('saveNonMingguan', { items: state.nonMingguan });
+      }
+      saveState();
+      updatePosOptions();
+      renderAll();
+      closePosModal();
+      showToast('Pos jatah dihapus.');
     });
 
     document.getElementById('btnLockWeek').addEventListener('click', () => {
@@ -967,6 +1344,11 @@ function doPost(e) {
     });
 
     document.getElementById('tabelCList').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.edit-c-btn');
+      if (editBtn) {
+        openPosModal('C', Number(editBtn.dataset.idx));
+        return;
+      }
       const btn = e.target.closest('.btn-pay-c');
       if (!btn) return;
       const idx = Number(btn.dataset.idx);
@@ -980,9 +1362,9 @@ function doPost(e) {
         return;
       }
       item.status = 'Sudah';
-      const nextNo = state.transaksi.filter(t => t.week === state.weekAktif).length + 1;
+      const maxNo = state.transaksi.filter(t => t.week === state.weekAktif).reduce((m, t) => Math.max(m, Number(t.no) || 0), 0);
       const tx = {
-        no: nextNo, tanggal: todayISO(), week: state.weekAktif,
+        no: maxNo + 1, tanggal: todayISO(), week: state.weekAktif,
         kategori: 'Bulanan (Tabel C)', pos: item.beli, pembelian: item.beli,
         harga: item.harga, qty: item.qty, total: item.harga * item.qty,
         sisaHarian: null, status: 'Aktif'
@@ -996,6 +1378,11 @@ function doPost(e) {
     });
 
     document.getElementById('tabelDList').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.edit-d-btn');
+      if (editBtn) {
+        openPosModal('D', Number(editBtn.dataset.idx));
+        return;
+      }
       const btn = e.target.closest('.btn-buy-d');
       if (!btn) return;
       const idx = Number(btn.dataset.idx);
@@ -1003,9 +1390,9 @@ function doPost(e) {
       if (!item) return;
       const tgl = todayISO();
       item.terakhir = tgl;
-      const nextNo = state.transaksi.filter(t => t.week === state.weekAktif).length + 1;
+      const maxNo = state.transaksi.filter(t => t.week === state.weekAktif).reduce((m, t) => Math.max(m, Number(t.no) || 0), 0);
       const tx = {
-        no: nextNo, tanggal: tgl, week: state.weekAktif,
+        no: maxNo + 1, tanggal: tgl, week: state.weekAktif,
         kategori: 'Non Mingguan (Tabel D)', pos: item.beli, pembelian: item.beli,
         harga: item.harga, qty: item.qty, total: item.harga * item.qty,
         sisaHarian: null, status: 'Aktif'
@@ -1033,6 +1420,21 @@ function doPost(e) {
       document.getElementById('narikKet').value = '';
       renderAll();
       showToast('Histori narik dicatat!');
+    });
+
+    document.getElementById('tabelEList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.del-narik-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const item = state.narik[idx];
+      if (!item) return;
+      openModal('Hapus Histori Narik', `Hapus catatan "${item.ket}" (${formatRp(item.jumlah)})?`, () => {
+        state.narik.splice(idx, 1);
+        saveState();
+        pushToSheets('deleteNarik', { data: item });
+        renderAll();
+        showToast('Histori narik dihapus.');
+      });
     });
 
     document.getElementById('btnSaveUrl').addEventListener('click', async () => {
@@ -1101,7 +1503,7 @@ function doPost(e) {
     });
 
     document.getElementById('btnResetDemo').addEventListener('click', () => {
-      openModal('Reset Data Lokal', 'Hapus semua catatan lokal di browser ini dan kembalikan ke pengaturan awal?', () => {
+      openModal('Reset Data Lokal', 'Hapus semua catatan lokal di browser ini dan kembalikan ke pengaturan awal? (Data di Google Sheets tidak berubah)', () => {
         const savedUrl = state.scriptUrl;
         state = structuredClone(DEFAULT_STATE);
         state.scriptUrl = savedUrl;
@@ -1109,6 +1511,20 @@ function doPost(e) {
         updatePosOptions();
         renderAll();
         showToast('Data lokal direset.');
+      });
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      openModal('Kosongkan Semua Transaksi (Lokal + Sheets)', 'Ini akan menghapus seluruh riwayat Tabel A, Histori Narik (Tabel E), Tabungan, dan mereset status Tabel C & D baik di browser maupun di Google Sheets. Lanjutkan?', () => {
+        state.transaksi = [];
+        state.narik = [];
+        state.tabungan = [];
+        state.bulanan = state.bulanan.map(b => ({ ...b, status: 'Belum' }));
+        state.nonMingguan = state.nonMingguan.map(d => ({ ...d, terakhir: '-' }));
+        saveState();
+        pushToSheets('resetAllData', {});
+        renderAll();
+        showToast('Semua transaksi lokal & Sheets dikosongkan.');
       });
     });
 
@@ -1139,6 +1555,7 @@ function doPost(e) {
     document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_SOURCE;
     updatePosOptions();
     renderAll();
+
     let deferredPwaPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1211,7 +1628,7 @@ function doPost(e) {
       } else {
         openModal(
           'Pasang Aplikasi di HP (PWA)',
-          'Upload file HTML ini ke hosting gratis seperti Netlify Drop atau GitHub Pages, lalu buka link-nya di Chrome HP dan pilih menu titik tiga → "Add to Home Screen" / "Install App". Ikon Kas Kos akan langsung muncul di layar utama HP dengan tampilan full-screen.',
+          'Upload file HTML ini ke GitHub Pages atau Netlify Drop, lalu buka link-nya di Chrome HP dan pilih menu titik tiga → "Add to Home Screen" / "Install App". Ikon Kas Kos akan langsung muncul di layar utama HP dengan tampilan full-screen.',
           () => {}
         );
       }
