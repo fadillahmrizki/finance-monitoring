@@ -513,8 +513,15 @@ function rewriteTableWithSummary(sheet, items, type) {
   }
 }
 
+function fmtDate(val, tz) {
+  if (!val) return '';
+  if (val instanceof Date) return Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+  return String(val);
+}
+
 function doGet(e) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const tz = ss.getSpreadsheetTimeZone() || 'Asia/Jakarta';
   const sheetA = ss.getSheetByName('Tabel A - Induk');
   const sheetB = ss.getSheetByName('Tabel B - Mingguan');
   const sheetC = ss.getSheetByName('Tabel C - Bulanan');
@@ -539,15 +546,15 @@ function doGet(e) {
       } catch (err) { return {}; }
     })(),
     transaksi: rowsA.filter(r => r[0] !== '').map(r => ({
-      no: Number(r[0]), tanggal: r[1], week: r[2], kategori: r[3],
+      no: Number(r[0]), tanggal: fmtDate(r[1], tz), week: r[2], kategori: r[3],
       pos: r[4], pembelian: r[5], harga: Number(r[6]), qty: Number(r[7]),
       total: Number(r[8]), sisaHarian: r[9] === '' ? null : Number(r[9]), status: r[10] || 'Aktif'
     })),
     mingguan: rowsB.map(r => ({ beli: r[0], hargaJatah: Number(r[1]), qty: Number(r[2]) })),
     bulanan: rowsC.map(r => ({ beli: r[0], harga: Number(r[1]), qty: Number(r[2]), status: r[4] })),
-    nonMingguan: rowsD.map(r => ({ beli: r[0], harga: Number(r[1]), qty: Number(r[2]), terakhir: r[4] })),
-    narik: rowsE.map(r => ({ tanggal: r[0], hari: r[1], jumlah: Number(r[2]), ket: r[3] })),
-    tabungan: rowsTab.map(r => ({ week: r[0], tanggal: r[1], jumlah: Number(r[2]), catatan: r[3] }))
+    nonMingguan: rowsD.map(r => ({ beli: r[0], harga: Number(r[1]), qty: Number(r[2]), terakhir: r[4] instanceof Date ? fmtDate(r[4], tz) : r[4] })),
+    narik: rowsE.map(r => ({ tanggal: fmtDate(r[0], tz), hari: r[1], jumlah: Number(r[2]), ket: r[3] })),
+    tabungan: rowsTab.map(r => ({ week: r[0], tanggal: fmtDate(r[1], tz), jumlah: Number(r[2]), catatan: r[3] }))
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -723,6 +730,18 @@ function doPost(e) {
 
     function todayISO() {
       const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTanggal(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -964,7 +983,7 @@ function doPost(e) {
 
           tr.innerHTML = `
             <td class="py-2 pr-2 text-slate-500">${t.no}</td>
-            <td class="py-2 px-2 whitespace-nowrap">${t.tanggal}</td>
+            <td class="py-2 px-2 whitespace-nowrap">${formatTanggal(t.tanggal)}</td>
             <td class="py-2 px-2">
               <div class="font-semibold text-slate-800">${t.pembelian}</div>
               <div class="text-[11px] text-slate-500">${t.pos}</div>
@@ -1076,7 +1095,7 @@ function doPost(e) {
           row.innerHTML = `
             <div>
               <span class="font-bold text-slate-800">${tb.week}</span>
-              <span class="text-slate-500 ml-2">${tb.tanggal}</span>
+              <span class="text-slate-500 ml-2">${formatTanggal(tb.tanggal)}</span>
               <div class="text-[11px] text-slate-500">${tb.catatan}</div>
             </div>
             <span class="font-bold text-emerald-700">+${formatRp(tb.jumlah)}</span>
@@ -1121,7 +1140,7 @@ function doPost(e) {
         itemDiv.innerHTML = `
           <div>
             <div class="font-bold text-slate-800">${d.beli}</div>
-            <div class="text-slate-500">${formatRp(d.harga)} × ${d.qty} = ${formatRp(tot)} • Terakhir: ${d.terakhir}</div>
+            <div class="text-slate-500">${formatRp(d.harga)} × ${d.qty} = ${formatRp(tot)} • Terakhir: ${d.terakhir && d.terakhir !== '-' ? formatTanggal(d.terakhir) : '-'}</div>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" data-idx="${idx}" class="edit-d-btn px-2 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-semibold hover:bg-slate-100 cursor-pointer">Edit</button>
@@ -1148,7 +1167,7 @@ function doPost(e) {
           row.innerHTML = `
             <div>
               <span class="font-semibold text-slate-800">${n.ket}</span>
-              <div class="text-[11px] text-slate-500">${n.hari}, ${n.tanggal}</div>
+              <div class="text-[11px] text-slate-500">${n.hari}, ${formatTanggal(n.tanggal)}</div>
             </div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-[#006b5e]">${formatRp(n.jumlah)}</span>
@@ -1253,7 +1272,7 @@ function doPost(e) {
         document.getElementById('editTxPembelian').value = item.pembelian;
         document.getElementById('editTxHarga').value = item.harga;
         document.getElementById('editTxQty').value = item.qty;
-        document.getElementById('editTxTanggal').value = item.tanggal;
+        document.getElementById('editTxTanggal').value = formatTanggal(item.tanggal);
         const modal = document.getElementById('editTxModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -1553,12 +1572,12 @@ function doPost(e) {
         const res = await fetch(state.scriptUrl);
         const json = await res.json();
         if (json && json.ok) {
-          if (Array.isArray(json.transaksi)) state.transaksi = json.transaksi;
+          if (Array.isArray(json.transaksi)) state.transaksi = json.transaksi.map(t => ({ ...t, tanggal: formatTanggal(t.tanggal) }));
           if (Array.isArray(json.mingguan) && json.mingguan.length) state.mingguan = json.mingguan;
           if (Array.isArray(json.bulanan) && json.bulanan.length) state.bulanan = json.bulanan;
-          if (Array.isArray(json.nonMingguan) && json.nonMingguan.length) state.nonMingguan = json.nonMingguan;
-          if (Array.isArray(json.narik)) state.narik = json.narik;
-          if (Array.isArray(json.tabungan)) state.tabungan = json.tabungan;
+          if (Array.isArray(json.nonMingguan) && json.nonMingguan.length) state.nonMingguan = json.nonMingguan.map(d => ({ ...d, terakhir: d.terakhir && d.terakhir !== '-' ? formatTanggal(d.terakhir) : '-' }));
+          if (Array.isArray(json.narik)) state.narik = json.narik.map(n => ({ ...n, tanggal: formatTanggal(n.tanggal) }));
+          if (Array.isArray(json.tabungan)) state.tabungan = json.tabungan.map(tb => ({ ...tb, tanggal: formatTanggal(tb.tanggal) }));
           if (json.weekAktif) state.weekAktif = json.weekAktif;
           if (json.modalMingguan) state.modalMingguan = { ...state.modalMingguan, ...json.modalMingguan };
           saveState();
