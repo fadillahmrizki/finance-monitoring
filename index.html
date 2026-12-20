@@ -342,14 +342,14 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" id="btnPushAllSheets" class="px-3 py-1.5 rounded-lg teal-primary teal-primary-hover text-white text-xs font-semibold transition cursor-pointer">
+            Kirim Data Lokal ke Sheets
+          </button>
           <button type="button" id="btnPullSheets" class="px-3 py-1.5 rounded-lg border border-[#006b5e] text-[#006b5e] text-xs font-semibold hover:bg-emerald-50 transition cursor-pointer">
             Tarik Data dari Sheets
           </button>
           <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer">
             Download Backup CSV (Excel)
-          </button>
-          <button type="button" id="btnInstallPwa" class="px-3 py-1.5 rounded-lg teal-soft text-xs font-semibold hover:opacity-90 transition cursor-pointer">
-            Pasang di HP (PWA)
           </button>
           <button type="button" id="btnResetDemo" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 transition cursor-pointer">
             Reset Data Lokal
@@ -636,6 +636,36 @@ function doPost(e) {
   } else if (payload.action === 'setModalMingguan') {
     const sh = ss.getSheetByName('Tabel B - Mingguan');
     sh.getRange('H3').setValue(JSON.stringify(payload.modalMingguan || {}));
+  } else if (payload.action === 'syncAllData') {
+    const shA = ss.getSheetByName('Tabel A - Induk');
+    if (shA) {
+      if (shA.getLastRow() > 1) shA.deleteRows(2, shA.getLastRow() - 1);
+      const tRows = (payload.transaksi || []).map(t => [
+        t.no, t.tanggal, t.week, t.kategori, t.pos, t.pembelian,
+        t.harga, t.qty, t.total, t.sisaHarian === null || t.sisaHarian === undefined ? '' : t.sisaHarian, t.status || 'Aktif'
+      ]);
+      if (tRows.length) shA.getRange(2, 1, tRows.length, 11).setValues(tRows);
+    }
+    const shB = ss.getSheetByName('Tabel B - Mingguan');
+    if (shB) {
+      rewriteTableWithSummary(shB, payload.mingguan || [], 'B');
+      if (payload.weekAktif) shB.getRange('H2').setValue(payload.weekAktif);
+      shB.getRange('H3').setValue(JSON.stringify(payload.modalMingguan || {}));
+    }
+    rewriteTableWithSummary(ss.getSheetByName('Tabel C - Bulanan'), payload.bulanan || [], 'C');
+    rewriteTableWithSummary(ss.getSheetByName('Tabel D - Non Mingguan'), payload.nonMingguan || [], 'D');
+    const shE = ss.getSheetByName('Tabel E - Histori Narik');
+    if (shE) {
+      if (shE.getLastRow() > 1) shE.deleteRows(2, shE.getLastRow() - 1);
+      const eRows = (payload.narik || []).map(d => [d.tanggal, d.hari, d.jumlah, d.ket]);
+      if (eRows.length) shE.getRange(2, 1, eRows.length, 4).setValues(eRows);
+    }
+    const shTab = ss.getSheetByName('Tabungan');
+    if (shTab) {
+      if (shTab.getLastRow() > 1) shTab.deleteRows(2, shTab.getLastRow() - 1);
+      const tabRows = (payload.tabungan || []).map(d => [d.week, d.tanggal, d.jumlah, d.catatan]);
+      if (tabRows.length) shTab.getRange(2, 1, tabRows.length, 4).setValues(tabRows);
+    }
   } else if (payload.action === 'resetAllData') {
     ['Tabel A - Induk', 'Tabel E - Histori Narik', 'Tabungan'].forEach(name => {
       const sh = ss.getSheetByName(name);
@@ -777,15 +807,18 @@ function doPost(e) {
     }
 
     async function pushToSheets(action, dataObj) {
-      if (!state.scriptUrl) return;
+      if (!state.scriptUrl) return false;
       try {
-        await fetch(state.scriptUrl, {
+        const res = await fetch(state.scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, ...dataObj })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return true;
       } catch (err) {
         showToast('Tersimpan lokal (gagal kirim ke Sheets)');
+        return false;
       }
     }
 
@@ -1563,6 +1596,33 @@ function doPost(e) {
       }
     });
 
+    document.getElementById('btnPushAllSheets').addEventListener('click', () => {
+      if (!state.scriptUrl) {
+        showToast('Masukkan URL Apps Script dulu.');
+        return;
+      }
+      openModal(
+        'Kirim Data Lokal ke Sheets',
+        'Ini akan menimpa isi Google Sheets dengan seluruh catatan yang ada di perangkat ini sekarang (Tabel A, B, C, D, E, Tabungan, dan Modal Mingguan). Cocok jika catatan terbaru ada di HP. Lanjutkan?',
+        async () => {
+          showToast('Mengirim semua data ke Sheets...');
+          const ok = await pushToSheets('syncAllData', {
+            weekAktif: state.weekAktif,
+            modalMingguan: state.modalMingguan || {},
+            transaksi: state.transaksi.map(t => ({ ...t, tanggal: formatTanggal(t.tanggal) })),
+            mingguan: state.mingguan,
+            bulanan: state.bulanan,
+            nonMingguan: state.nonMingguan.map(d => ({ ...d, terakhir: d.terakhir && d.terakhir !== '-' ? formatTanggal(d.terakhir) : '-' })),
+            narik: state.narik.map(n => ({ ...n, tanggal: formatTanggal(n.tanggal) })),
+            tabungan: state.tabungan.map(tb => ({ ...tb, tanggal: formatTanggal(tb.tanggal) }))
+          });
+          if (ok) {
+            showToast('Berhasil! Semua data lokal sudah tersimpan di Sheets.');
+          }
+        }
+      );
+    });
+
     document.getElementById('btnPullSheets').addEventListener('click', async () => {
       if (!state.scriptUrl) {
         showToast('Masukkan URL Apps Script dulu.');
@@ -1724,20 +1784,6 @@ function doPost(e) {
         document.getElementById('pwaManifest').setAttribute('href', URL.createObjectURL(blob));
       } catch (err) {}
     }
-
-    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
-      if (deferredPwaPrompt) {
-        deferredPwaPrompt.prompt();
-        await deferredPwaPrompt.userChoice;
-        deferredPwaPrompt = null;
-      } else {
-        openModal(
-          'Pasang Aplikasi di HP (PWA)',
-          'Upload file HTML ini ke GitHub Pages atau Netlify Drop, lalu buka link-nya di Chrome HP dan pilih menu titik tiga → "Add to Home Screen" / "Install App". Ikon Kas Kos akan langsung muncul di layar utama HP dengan tampilan full-screen.',
-          () => {}
-        );
-      }
-    });
 
     initPwa();
     if (window.lucide) lucide.createIcons();
