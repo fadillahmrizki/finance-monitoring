@@ -14,6 +14,7 @@
   <link id="pwaManifest" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,8 +23,11 @@
     .teal-primary { background-color: #006b5e; }
     .teal-primary-hover:hover { background-color: #00554b; }
     .teal-soft { background-color: #cde8e1; color: #005046; }
-    .tab-active { background-color: #006b5e; color: #ffffff; }
-    .tab-inactive { background-color: #ffffff; color: #3c544e; border: 1px solid #d5e5e0; }
+    .nav-active-desktop { color: #006b5e; border-bottom: 2.5px solid #006b5e; background-color: #edf7f4; }
+    .nav-inactive-desktop { color: #4e6660; border-bottom: 2.5px solid transparent; }
+    .nav-inactive-desktop:hover { background-color: #f4fbf8; color: #006b5e; }
+    .nav-active-mobile { color: #006b5e; }
+    .nav-inactive-mobile { color: #64748b; }
     .striked { text-decoration: line-through; opacity: 0.55; background-color: #f1f5f4; }
     @media (max-width: 640px) {
       .hide-scrollbar::-webkit-scrollbar { display: none; }
@@ -31,7 +35,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen pb-24 md:pb-12">
   <!-- Top Header -->
   <header class="teal-primary text-white shadow-sm sticky top-0 z-30">
     <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
@@ -74,31 +78,154 @@
         </div>
       </div>
     </div>
+    <!-- Desktop Top Navbar (inside sticky header so it never hides behind header on scroll) -->
+    <nav class="hidden md:block bg-white border-b border-[#d5e5e0] text-[#13201d]">
+      <div class="max-w-4xl mx-auto px-4 flex items-center gap-1" role="tablist">
+        <button type="button" data-tab="dashboard" class="nav-btn nav-btn-desktop nav-active-desktop px-4 py-3 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button type="button" data-tab="catat" class="nav-btn nav-btn-desktop nav-inactive-desktop px-4 py-3 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat & Tabel A
+        </button>
+        <button type="button" data-tab="mingguan" class="nav-btn nav-btn-desktop nav-inactive-desktop px-4 py-3 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+          <i data-lucide="pie-chart" class="w-4 h-4"></i> Jatah B & B.1
+        </button>
+        <button type="button" data-tab="lainnya" class="nav-btn nav-btn-desktop nav-inactive-desktop px-4 py-3 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+          <i data-lucide="check-square" class="w-4 h-4"></i> C, D & Narik (E)
+        </button>
+        <button type="button" data-tab="sinkron" class="nav-btn nav-btn-desktop nav-inactive-desktop px-4 py-3 text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+          <i data-lucide="sheet" class="w-4 h-4"></i> Sinkron Sheets
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <!-- Navigation Tabs -->
-  <nav class="max-w-4xl mx-auto px-4 pt-3">
-    <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1" role="tablist">
-      <button type="button" data-tab="catat" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
-        <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat & Tabel A
+  <!-- Mobile Bottom Navbar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#d5e5e0] z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-5 h-16" role="tablist">
+      <button type="button" data-tab="dashboard" class="nav-btn nav-btn-mobile nav-active-mobile flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Home</span>
       </button>
-      <button type="button" data-tab="mingguan" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
-        <i data-lucide="pie-chart" class="w-4 h-4"></i> Jatah B & B.1
+      <button type="button" data-tab="catat" class="nav-btn nav-btn-mobile nav-inactive-mobile flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span>Catat</span>
       </button>
-      <button type="button" data-tab="lainnya" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
-        <i data-lucide="check-square" class="w-4 h-4"></i> C, D & Narik (E)
+      <button type="button" data-tab="mingguan" class="nav-btn nav-btn-mobile nav-inactive-mobile flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>Jatah B</span>
       </button>
-      <button type="button" data-tab="sinkron" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
-        <i data-lucide="sheet" class="w-4 h-4"></i> Sinkron Sheets
+      <button type="button" data-tab="lainnya" class="nav-btn nav-btn-mobile nav-inactive-mobile flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span>C/D/E</span>
+      </button>
+      <button type="button" data-tab="sinkron" class="nav-btn nav-btn-mobile nav-inactive-mobile flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="sheet" class="w-5 h-5"></i>
+        <span>Sheets</span>
       </button>
     </div>
   </nav>
 
   <!-- Main Content -->
-  <main class="max-w-4xl mx-auto px-4 pt-3 space-y-4">
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- TAB 0: DASHBOARD (DEFAULT) -->
+    <section id="panel-dashboard" class="tab-panel space-y-4">
+      <!-- Greeting Card -->
+      <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-[#006b5e]" id="dashGreetingLabel">Selamat Datang 👋</p>
+          <h2 class="text-base sm:text-lg font-bold text-[#13201d] mt-0.5">Ringkasan Keuangan Kos</h2>
+          <p class="text-xs text-slate-500 mt-0.5" id="dashGreetingSub">Pantau jatah mingguan, tren pengeluaran, dan tabunganmu di sini.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="dashStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full teal-soft">Aman</span>
+          <button type="button" id="dashBtnQuickCatat" class="teal-primary teal-primary-hover text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Catat Cepat
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Sisa Minggu Ini</p>
+          <p class="text-base sm:text-lg font-bold text-[#006b5e] mt-1" id="dashSisa">Rp0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="dashSisaSub">Dari Jatah B</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Terpakai Minggu</p>
+          <p class="text-base sm:text-lg font-bold text-amber-600 mt-1" id="dashTerpakai">Rp0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="dashTxCount">0 transaksi</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Bulan (W1–4)</p>
+          <p class="text-base sm:text-lg font-bold text-slate-800 mt-1" id="dashBulanTotal">Rp0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="dashBulanCount">0 transaksi aktif</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Tabungan Terkunci</p>
+          <p class="text-base sm:text-lg font-bold text-emerald-700 mt-1" id="dashTabungan">Rp0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi sisa hemat</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-[#13201d] mb-3 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#006b5e]"></i> Pengeluaran per Minggu
+          </h3>
+          <div class="relative h-56">
+            <canvas id="weeklyBarChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-[#13201d] mb-3 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-[#006b5e]"></i> Komposisi Minggu Ini
+          </h3>
+          <div class="relative h-56">
+            <canvas id="categoryDoughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminder & Tightest Budgets -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-[#13201d] flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-[#006b5e]"></i> <span id="dashTodayTitle">Jadwal Hari Ini</span>
+            </h3>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full teal-soft">B.1</span>
+          </div>
+          <div id="dashTodayChips" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-[#13201d] flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-[#006b5e]"></i> Pos Terketat (Tabel B)
+            </h3>
+            <button type="button" id="dashBtnLihatB" class="text-xs font-semibold text-[#006b5e] hover:underline cursor-pointer">Lihat semua</button>
+          </div>
+          <div id="dashTightPos" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-[#13201d] flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-[#006b5e]"></i> Transaksi Terakhir (<span id="dashRecentWeek">Week 1</span>)
+          </h3>
+          <button type="button" id="dashBtnLihatA" class="text-xs font-semibold text-[#006b5e] hover:underline cursor-pointer">Lihat semua</button>
+        </div>
+        <div id="dashRecentList" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+      </div>
+    </section>
 
     <!-- TAB 1: CATAT & TABEL A -->
-    <section id="panel-catat" class="tab-panel space-y-4">
+    <section id="panel-catat" class="tab-panel hidden space-y-4">
       <!-- Jadwal Hari Ini (B.1) -->
       <div class="bg-white rounded-2xl border border-[#d5e5e0] p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2">
@@ -965,11 +1092,131 @@ function doPost(e) {
       modal.classList.remove('flex');
     }
 
+    let weeklyBarChartInstance = null;
+    let categoryDoughnutChartInstance = null;
+
+    function getGreetingByHour(hour) {
+      if (hour >= 4 && hour < 11) return { text: 'Selamat Pagi', emoji: '🌅', tip: 'Jangan lupa sarapan & cek jadwal rutin hari ini.' };
+      if (hour >= 11 && hour < 15) return { text: 'Selamat Siang', emoji: '☀️', tip: 'Catat pengeluaran makan siang biar sisa jatah tetap akurat.' };
+      if (hour >= 15 && hour < 18) return { text: 'Selamat Sore', emoji: '🌤️', tip: 'Cek sisa jatah harian sebelum jajan sore ya.' };
+      return { text: 'Selamat Malam', emoji: '🌙', tip: 'Waktunya rekap pengeluaran hari ini sebelum istirahat.' };
+    }
+
+    function renderDashboardCharts(activeWeekTx) {
+      if (typeof Chart === 'undefined') return;
+      const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+      const weekTotals = weeks.map(w =>
+        state.transaksi
+          .filter(t => t.week === w && t.status === 'Aktif')
+          .reduce((acc, cur) => acc + (Number(cur.total) || 0), 0)
+      );
+
+      const barEl = document.getElementById('weeklyBarChart');
+      if (barEl) {
+        if (weeklyBarChartInstance) weeklyBarChartInstance.destroy();
+        weeklyBarChartInstance = new Chart(barEl.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: weeks,
+            datasets: [{
+              label: 'Total Pengeluaran (Rp)',
+              data: weekTotals,
+              backgroundColor: weeks.map(w => w === state.weekAktif ? '#006b5e' : '#99d5c8'),
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: v => 'Rp' + (v >= 1000 ? (v / 1000) + 'k' : v),
+                  font: { size: 11 }
+                }
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      const catLabels = ['Mingguan (Tabel B)', 'Bulanan (Tabel C)', 'Non Mingguan (Tabel D)', 'Insidental'];
+      const catShort = ['Mingguan B', 'Bulanan C', 'Non-Mingguan D', 'Insidental'];
+      const catTotals = catLabels.map(k =>
+        activeWeekTx
+          .filter(t => t.kategori === k)
+          .reduce((acc, cur) => acc + (Number(cur.total) || 0), 0)
+      );
+      const hasData = catTotals.some(v => v > 0);
+      const doughEl = document.getElementById('categoryDoughnutChart');
+      if (doughEl) {
+        if (categoryDoughnutChartInstance) categoryDoughnutChartInstance.destroy();
+        categoryDoughnutChartInstance = new Chart(doughEl.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: hasData ? catShort : ['Belum ada data'],
+            datasets: [{
+              data: hasData ? catTotals : [1],
+              backgroundColor: hasData ? ['#006b5e', '#0ea5e9', '#f59e0b', '#f43f5e'] : ['#e2e8f0'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 10, font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function switchTab(target) {
+      document.querySelectorAll('.nav-btn-desktop').forEach(b => {
+        if (b.dataset.tab === target) {
+          b.classList.add('nav-active-desktop');
+          b.classList.remove('nav-inactive-desktop');
+        } else {
+          b.classList.remove('nav-active-desktop');
+          b.classList.add('nav-inactive-desktop');
+        }
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(b => {
+        if (b.dataset.tab === target) {
+          b.classList.add('nav-active-mobile');
+          b.classList.remove('nav-inactive-mobile');
+        } else {
+          b.classList.remove('nav-active-mobile');
+          b.classList.add('nav-inactive-mobile');
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`panel-${target}`);
+      if (panel) panel.classList.remove('hidden');
+      if (target === 'dashboard') {
+        const activeWeekTx = state.transaksi.filter(t => t.week === state.weekAktif && t.status === 'Aktif');
+        setTimeout(() => renderDashboardCharts(activeWeekTx), 30);
+      }
+    }
+
     function renderAll() {
       const now = new Date();
       const dayName = DAYS_ID[now.getDay()];
+      const greet = getGreetingByHour(now.getHours());
       document.getElementById('headerDateLabel').textContent =
-        `${dayName}, ${now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+        `${greet.text}! • ${dayName}, ${now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      document.getElementById('dashGreetingLabel').textContent = `${greet.text} ${greet.emoji}`;
+      document.getElementById('dashGreetingSub').textContent = greet.tip;
 
       document.getElementById('weekSelector').value = state.weekAktif;
       document.getElementById('tabelAWeekLabel').textContent = state.weekAktif;
@@ -1211,21 +1458,99 @@ function doPost(e) {
         });
       }
       document.getElementById('totalNarikE').textContent = formatRp(sumE);
+
+      // Populate Dashboard KPIs
+      const allActiveTx = state.transaksi.filter(t => t.status === 'Aktif');
+      const totalBulanAll = allActiveTx.reduce((a, b) => a + (Number(b.total) || 0), 0);
+      document.getElementById('dashSisa').textContent = formatRp(sisaTampil);
+      document.getElementById('dashSisaSub').textContent = modalAktif > 0 ? `Modal ${formatRp(modalAktif)}` : `Dari Jatah B (${formatRp(sumJatah)})`;
+      document.getElementById('dashTerpakai').textContent = formatRp(totalTerpakaiSemua);
+      document.getElementById('dashTxCount').textContent = `${activeWeekTx.length} transaksi aktif`;
+      document.getElementById('dashBulanTotal').textContent = formatRp(totalBulanAll);
+      document.getElementById('dashBulanCount').textContent = `${allActiveTx.length} transaksi aktif`;
+      document.getElementById('dashTabungan').textContent = formatRp(totalTabungan);
+      document.getElementById('dashRecentWeek').textContent = state.weekAktif;
+
+      const statusBadge = document.getElementById('dashStatusBadge');
+      const denom = modalAktif > 0 ? modalAktif : sumJatah;
+      if (sisaTampil < 0) {
+        statusBadge.textContent = 'Overbudget';
+        statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-100 text-rose-700';
+      } else if (denom > 0 && (totalTerpakaiSemua / denom) > 0.8) {
+        statusBadge.textContent = 'Hati-hati';
+        statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        statusBadge.textContent = 'Aman';
+        statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full teal-soft';
+      }
+
+      // Dashboard Today Chips
+      document.getElementById('dashTodayTitle').textContent = `Jadwal Hari ${dayName}`;
+      const dashChips = document.getElementById('dashTodayChips');
+      dashChips.innerHTML = '';
+      (sched ? sched.items : []).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-1.5 rounded-xl teal-soft text-xs font-semibold hover:opacity-85 transition cursor-pointer';
+        b.textContent = `+ ${item}`;
+        b.addEventListener('click', () => {
+          switchTab('catat');
+          quickFillFromChip(item);
+        });
+        dashChips.appendChild(b);
+      });
+
+      // Dashboard Tightest 3 Pos (Tabel B)
+      const posStats = state.mingguan.map(item => {
+        const jatah = item.hargaJatah * item.qty;
+        const real = activeWeekTx
+          .filter(t => t.kategori === 'Mingguan (Tabel B)' && t.pos === item.beli)
+          .reduce((a, b) => a + b.total, 0);
+        return { beli: item.beli, jatah, real, sisa: jatah - real };
+      }).sort((a, b) => a.sisa - b.sisa).slice(0, 3);
+
+      const tightEl = document.getElementById('dashTightPos');
+      tightEl.innerHTML = '';
+      posStats.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-xs bg-[#fafdfc] border border-slate-200 rounded-xl px-3 py-2';
+        row.innerHTML = `
+          <span class="font-semibold text-slate-800">${p.beli}</span>
+          <span class="font-bold ${p.sisa < 0 ? 'text-rose-600' : 'text-[#006b5e]'}">Sisa ${formatRp(p.sisa)}</span>
+        `;
+        tightEl.appendChild(row);
+      });
+
+      // Dashboard Recent 3 Transactions
+      const recEl = document.getElementById('dashRecentList');
+      recEl.innerHTML = '';
+      const recTx = weekTx.slice().reverse().slice(0, 3);
+      if (recTx.length === 0) {
+        recEl.innerHTML = '<p class="py-4 text-center text-slate-400 text-xs">Belum ada transaksi di minggu ini.</p>';
+      } else {
+        recTx.forEach(t => {
+          const row = document.createElement('div');
+          row.className = 'py-2.5 flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div>
+              <div class="font-semibold text-slate-800 ${t.status !== 'Aktif' ? 'line-through opacity-50' : ''}">${t.pembelian}</div>
+              <div class="text-[11px] text-slate-500">${formatTanggal(t.tanggal)} • ${t.pos}</div>
+            </div>
+            <span class="font-bold text-slate-800 whitespace-nowrap ${t.status !== 'Aktif' ? 'line-through opacity-50' : ''}">${formatRp(t.total)}</span>
+          `;
+          recEl.appendChild(row);
+        });
+      }
+
+      renderDashboardCharts(activeWeekTx);
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('tab-active');
-          b.classList.add('tab-inactive');
-        });
-        btn.classList.remove('tab-inactive');
-        btn.classList.add('tab-active');
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`panel-${target}`).classList.remove('hidden');
-      });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('dashBtnQuickCatat').addEventListener('click', () => switchTab('catat'));
+    document.getElementById('dashBtnLihatB').addEventListener('click', () => switchTab('mingguan'));
+    document.getElementById('dashBtnLihatA').addEventListener('click', () => switchTab('catat'));
 
     document.getElementById('weekSelector').addEventListener('change', (e) => {
       state.weekAktif = e.target.value;
